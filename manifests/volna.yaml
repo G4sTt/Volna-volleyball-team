@@ -212,7 +212,7 @@ spec:
               name: accounts-db-credentials
         - name: UPLOAD_DIR
           value: /app/uploads
-        image: ghcr.io/g4stt/volleyball-team-accounts:sha-d22f4e4924e2a7585c4b57620c032279b5f0dc72
+        image: ghcr.io/g4stt/volleyball-team-accounts:sha-245937953c30a5ce93afd1258c34049214ddb16b
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
@@ -247,8 +247,6 @@ spec:
         volumeMounts:
         - mountPath: /app/uploads
           name: uploads
-      imagePullSecrets:
-      - name: ghcr-credentials
       initContainers:
       - command:
         - sh
@@ -279,7 +277,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: ghcr.io/g4stt/volleyball-team-frontend:sha-d22f4e4924e2a7585c4b57620c032279b5f0dc72
+      - image: ghcr.io/g4stt/volleyball-team-frontend:sha-245937953c30a5ce93afd1258c34049214ddb16b
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
@@ -303,8 +301,6 @@ spec:
           requests:
             cpu: 50m
             memory: 32Mi
-      imagePullSecrets:
-      - name: ghcr-credentials
       initContainers:
       - command:
         - sh
@@ -421,7 +417,7 @@ spec:
           value: /app/uploads
         - name: ACCOUNTS_URL
           value: http://accounts:8000
-        image: ghcr.io/g4stt/volleyball-team-team-info:sha-d22f4e4924e2a7585c4b57620c032279b5f0dc72
+        image: ghcr.io/g4stt/volleyball-team-team-info:sha-245937953c30a5ce93afd1258c34049214ddb16b
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
@@ -456,8 +452,6 @@ spec:
         volumeMounts:
         - mountPath: /app/uploads
           name: uploads
-      imagePullSecrets:
-      - name: ghcr-credentials
       initContainers:
       - command:
         - sh
