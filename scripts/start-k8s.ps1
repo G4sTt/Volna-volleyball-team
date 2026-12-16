@@ -9,7 +9,7 @@ param(
     [ValidatePattern('^[a-zA-Z0-9-]+$')]
     [string]$RegistryOwner = 'g4stt',
     [ValidatePattern('^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$')]
-    [string]$ImagePullSecret = 'ghcr-credentials',
+    [string]$ImagePullSecret = '',
     [switch]$RenderOnly,
     [switch]$PortForwardOnly
 )
@@ -52,7 +52,7 @@ if (-not $RenderOnly) {
     if ($UseGhcr -and $ImagePullSecret) {
         & $kubectlCommand.Source --context $contextName --namespace $namespaceName get secret $ImagePullSecret -o name --request-timeout=10s
         if ($LASTEXITCODE -ne 0) {
-            throw 'Registry Secret is missing. Run scripts/set-ghcr-secret.ps1 first. For public images use -ImagePullSecret "".'
+            throw 'Requested registry Secret is missing. For public images omit -ImagePullSecret.'
         }
     }
 }
@@ -117,7 +117,7 @@ foreach ($deploymentName in @('accounts', 'team-info', 'frontend', 'pgadmin')) {
         if (-not $existingService) { $missingServices += $serviceName }
     }
     if ($missingServices.Count) {
-        throw "VOLNA is not deployed in context $contextName, namespace $namespaceName. Missing services: $($missingServices -join ', '). -PortForwardOnly opens an existing deployment; a Ready node alone is not enough. For a new or reset cluster, run scripts/set-ghcr-secret.ps1, then scripts/install-argocd.ps1 and wait for Application volna to become Synced/Healthy before retrying. See README for cluster recovery."
+        throw "VOLNA is not deployed in context $contextName, namespace $namespaceName. Missing services: $($missingServices -join ', '). Run scripts/install-argocd.ps1 and wait for Application volna to become Synced/Healthy before retrying -PortForwardOnly."
     }
     foreach ($serviceName in $forwardedServices) {
         Invoke-Kube rollout status "deployment/$serviceName" --timeout=300s

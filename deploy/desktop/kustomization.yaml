@@ -15,16 +15,6 @@ images:
     newTag: sha-ca56bebc8a1e9080a428df82adfddc35bc7563c1
 patches:
   - target:
-      group: apps
-      version: v1
-      kind: Deployment
-      name: (accounts|team-info|frontend)
-    patch: |-
-      - op: add
-        path: /spec/template/spec/imagePullSecrets
-        value:
-          - name: ghcr-credentials
-  - target:
       version: v1
       kind: PersistentVolumeClaim
     patch: |-

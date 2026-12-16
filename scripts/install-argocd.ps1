@@ -12,7 +12,6 @@ function Invoke-Kube {
 }
 
 Invoke-Kube get nodes --request-timeout=10s
-Invoke-Kube -n default get secret ghcr-credentials -o name --request-timeout=10s
 $namespace = '{"apiVersion":"v1","kind":"Namespace","metadata":{"name":"argocd"}}'
 $namespace | & $kubectlCommand.Source --context docker-desktop apply -f -
 if ($LASTEXITCODE -ne 0) { throw 'Could not create the argocd namespace.' }
