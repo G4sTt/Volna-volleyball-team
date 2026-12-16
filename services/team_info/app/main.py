@@ -11,6 +11,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Request,
     Response,
     UploadFile,
     status,
@@ -18,6 +19,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
+from starlette.concurrency import run_in_threadpool
 from psycopg import Error
 from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, Field
@@ -46,9 +48,17 @@ app = FastAPI(
 )
 
 
+class PlayerPhotos(StaticFiles):
+    async def get_response(self, path: str, scope):
+        await run_in_threadpool(current_user, Request(scope))
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+
 app.mount(
     "/photos",
-    StaticFiles(directory=UPLOAD_DIR),
+    PlayerPhotos(directory=UPLOAD_DIR),
     name="photos",
 )
 
@@ -106,8 +116,9 @@ def get_team():
     return team
 
 
-@app.get("/players")
-def get_players():
+@app.get("/players", dependencies=[Depends(current_user)])
+def get_players(response: Response):
+    response.headers["Cache-Control"] = "no-store"
     with get_connection() as connection:
         cursor = connection.cursor()
 

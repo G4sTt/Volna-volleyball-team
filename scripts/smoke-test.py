@@ -99,6 +99,7 @@ def main():
         assert len(client.request('/api/auth/teams')) == 6
         anonymous = Client(args.base)
         anonymous.request('/api/auth/me', expected=401)
+        anonymous.request('/api/players', expected=401)
         anonymous.request('/api/players', 'POST', {}, expected=401)
         username = 'check_' + uuid.uuid4().hex[:12]
         credentials = {'username': username, 'password': uuid.uuid4().hex}
@@ -134,6 +135,7 @@ def main():
         client.request('/api/players/2147483647', 'PATCH', {'description': 'Missing player'}, expected=404)
         print('PASS: player description creation, editing, clearing, persistence, length validation and authorization.')
         client.request(player['photo_url'])
+        anonymous.request(player['photo_url'], expected=401)
         client.request('/api/players', 'POST', {k: player[k] for k in ('number', 'full_name', 'position', 'height_cm', 'country')}, expected=409)
         state = {'user_id': user['id'], 'username': username, 'player_id': player['id'], 'avatar_url': avatar['avatar_url'], 'description': description}
         print('PASS: frontend, registration, session, rejected password, CSRF, six teams, avatar, cross-service authorization, player creation, duplicate protection and photo.')
@@ -148,6 +150,7 @@ def main():
     client.request(f'/api/players/{state["player_id"]}', 'DELETE', expected=204)
     client.request('/api/auth/logout', 'POST', expected=204)
     client.request('/api/auth/me', expected=401)
+    client.request('/api/players', expected=401)
     client.request('/api/players', 'POST', {}, expected=401)
     cookie_path.unlink(missing_ok=True)
     state_path.unlink(missing_ok=True)
